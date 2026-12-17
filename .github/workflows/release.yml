@@ -38,7 +38,7 @@ jobs:
             arch: x64
             ext: tar.gz
             bin: kvmcontrol
-          - os: macos-latest
+          - os: macos-15
             target: macos-arm64
             arch: arm64
             ext: tar.gz

@@ -34,6 +34,41 @@ test('a missing Python executable reports an actionable error and rejects unsafe
 	await assert.rejects(bridge.request('ports'), { code: 'bridge', message: /Python/i })
 })
 
+test('default Python bridge works under Companion Node --permission sandbox', {
+	skip: process.platform === 'win32', timeout: 10000,
+}, async () => {
+	const moduleRoot = path.resolve(__dirname, '..')
+	const script = [
+		`const { KvmBridge } = require(${JSON.stringify(path.join(moduleRoot, 'src', 'bridge.js'))});`,
+		'(async () => {',
+		'  const bridge = new KvmBridge()',
+		'  try {',
+		'    const ports = await bridge.request("ports")',
+		'    if (!Array.isArray(ports)) throw new Error("expected ports array")',
+		'    process.stdout.write("SANDBOX_OK\\n")',
+		'  } finally {',
+		'    bridge.close()',
+		'  }',
+		'})().catch((err) => { process.stderr.write(String(err && err.stack || err) + "\\n"); process.exit(1) })',
+	].join('\n')
+	const child = spawn(process.execPath, [
+		'--no-warnings=SecurityWarning',
+		'--permission',
+		'--allow-fs-read=' + moduleRoot,
+		'--allow-child-process',
+		'-e', script,
+	], { stdio: ['ignore', 'pipe', 'pipe'] })
+	let out = ''
+	let err = ''
+	child.stdout.setEncoding('utf8')
+	child.stderr.setEncoding('utf8')
+	child.stdout.on('data', (chunk) => { out += chunk })
+	child.stderr.on('data', (chunk) => { err += chunk })
+	const [code, signal] = await once(child, 'close')
+	assert.equal(code, 0, 'Sandboxed bridge failed (code=' + code + ', signal=' + signal + '): ' + err)
+	assert.match(out, /SANDBOX_OK/)
+})
+
 // Run the real JS process bridge and Python Controller against a kernel PTY.
 // The simulated KVM sends no setter acknowledgement and logs every actual write.
 const emulator = `

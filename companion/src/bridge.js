@@ -49,21 +49,34 @@ function isValidTarget(target) {
 function helperScript() {
 	for (const base of [__dirname, path.dirname(__dirname)]) {
 		const candidate = path.join(base, 'python', 'bridge.py')
-		if (existsSync(candidate)) return candidate
+		try {
+			if (existsSync(candidate)) return candidate
+		} catch (err) {
+			if (err && err.code === 'ERR_ACCESS_DENIED') continue
+			throw err
+		}
 	}
 	throw failure('bridge', 'Missing packaged Python helper (python/bridge.py)')
 }
 
-function defaultPosixPython() {
-	const candidates = ['/opt/homebrew/bin/python3', '/usr/local/bin/python3', '/usr/bin/python3']
-	for (const candidate of candidates) {
-		if (existsSync(candidate)) return candidate
+async function resolvePosixPython(signal) {
+	// Companion 5.1.3 runs Node 22 modules under --permission with --allow-fs-read
+	// scoped to the module directory, so never stat system paths with existsSync.
+	for (const candidate of ['python3', '/opt/homebrew/bin/python3', '/usr/local/bin/python3', '/usr/bin/python3']) {
+		try {
+			await execFileAsync(candidate, ['-I', '-S', '-c', 'import sys; raise SystemExit(0 if sys.version_info >= (3, 9) else 1)'], {
+				timeout: 2000, maxBuffer: 1024, signal,
+			})
+			return candidate
+		} catch (err) {
+			if (signal.aborted) throw failure('closed', 'KVM bridge closed')
+		}
 	}
 	return 'python3'
 }
 
 async function interpreter(custom, signal) {
-	if (process.platform !== 'win32') return custom || defaultPosixPython()
+	if (process.platform !== 'win32') return custom || resolvePosixPython(signal)
 	if (custom && !/^py(?:\.exe)?$/i.test(path.basename(custom))) return custom
 
 	// Launch the interpreter itself so closing the connection kills the worker,
