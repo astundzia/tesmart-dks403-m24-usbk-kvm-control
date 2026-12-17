@@ -1,0 +1,8 @@
+.venv/
+__pycache__/
+.DS_Store
+*.egg-info/
+build/
+dist/
+# The support email's original artwork stays local. The guide uses our own drawing.
+/docs/kvm-trrs-pinout.png

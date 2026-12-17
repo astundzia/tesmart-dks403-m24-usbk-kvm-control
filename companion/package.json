@@ -1,0 +1,19 @@
+{
+  "name": "companion-module-tesmart-dks403-m24-usbk",
+  "version": "0.2.0",
+  "private": true,
+  "license": "MIT",
+  "type": "commonjs",
+  "description": "Bitfocus Companion connection for the TESmart DKS403-M24-USBK.",
+  "scripts": {
+    "build": "node scripts/build.cjs",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@companion-module/base": "1.13.6"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "tar-stream": "3.2.2"
+  }
+}

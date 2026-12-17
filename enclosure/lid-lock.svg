@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 650 515" width="650" height="515" role="img" aria-labelledby="title description">
+  <title id="title">How to close and open the sliding lid</title>
+  <desc id="description">Side view of one of the four tracks, with TRRS on the left and USB on the right. To close, lower the shoes through the USB-side entry slots, slide 6 mm left, then press the lid flush. To open, lift the lid 1.15 mm at the grips, slide 6 mm right while level, then lift it out.</desc>
+  <defs>
+    <pattern id="hatching" patternUnits="userSpaceOnUse" width="10" height="10">
+      <rect width="10" height="10" fill="#dce7e4"/>
+      <path d="M-3 3l6-6M0 10 10 0m-3 13 6-6" fill="none" stroke="#c0d2cd" stroke-width="1"/>
+    </pattern>
+    <!-- The parked shoe is left of the entry slot. The lower step blocks horizontal travel. -->
+    <g id="wall">
+      <path d="M30 74H322V94H65V151H306V130H563V74H616V168H30Z" fill="url(#hatching)" stroke="#59736f" stroke-width="2" stroke-linejoin="round"/>
+      <rect x="76" y="118" width="220" height="27" rx="3" fill="#90b8b4" stroke="#345e5e" stroke-width="2"/>
+    </g>
+    <g id="trrs">
+      <path d="M2 11 8 7h30v8H8Z" fill="#dbb969" stroke="#735e38" stroke-width="1.5"/>
+      <path d="M15 7v8m8-8v8m8-8v8" stroke="#473e35" stroke-width="2"/>
+      <path d="M38 6h5l10-4h12v18H53l-10-4h-5Z" fill="#344746"/>
+    </g>
+    <g id="usb">
+      <path d="M0 1h22v19H0Z" fill="#344746"/>
+      <path d="M22 4h29v13H22Z" fill="#dde2df" stroke="#657575" stroke-width="1.5"/>
+      <path d="M38 7h5m-5 7h5" stroke="#657575" stroke-width="2.5"/>
+    </g>
+  </defs>
+  <rect width="650" height="515" rx="9" fill="#fafaf6"/>
+  <g font-family="Arial, Helvetica, sans-serif" fill="#223d3d">
+    <use href="#trrs" x="29" y="19"/>
+    <text x="106" y="36" font-size="20" font-weight="bold">TRRS plug</text>
+    <text x="532" y="36" text-anchor="end" font-size="20" font-weight="bold">USB plug</text>
+    <use href="#usb" x="548" y="19"/>
+    <path d="M28 56H619" stroke="#c9d4d1"/>
+    <g transform="translate(0 66)">
+      <text x="30" y="27" font-size="27" font-weight="bold">Close</text>
+      <use href="#wall"/>
+      <g fill="none" stroke="#8c451e" stroke-width="3.5" stroke-linecap="round">
+        <path d="M444 56v45"/>
+        <path d="M430 109H196"/>
+        <path d="M186 109v21"/>
+      </g>
+      <path d="m438 95 6 10 6-10z M205 103l-11 6 11 6z M180 122l6 11 6-11z" fill="#8c451e"/>
+      <text x="410" y="48" font-size="19">1. Lower into slot</text>
+      <text x="304" y="62" text-anchor="middle" font-size="18" font-weight="bold">2. Slide 6 mm</text>
+      <text x="110" y="62" text-anchor="middle" font-size="19">3. Press flush</text>
+    </g>
+    <path d="M28 259H619" stroke="#c9d4d1"/>
+    <g transform="translate(0 268)">
+      <text x="30" y="27" font-size="27" font-weight="bold">Open</text>
+      <use href="#wall"/>
+      <g fill="none" stroke="#8c451e" stroke-width="3.5" stroke-linecap="round">
+        <path d="M186 130v-18"/>
+        <path d="M198 109H431"/>
+        <path d="M444 106V56"/>
+      </g>
+      <path d="m180 116 6-11 6 11z M423 103l11 6-11 6z M438 64l6-11 6 11z" fill="#8c451e"/>
+      <text x="126" y="62" text-anchor="middle" font-size="19">1. Lift 1.15 mm</text>
+      <text x="304" y="62" text-anchor="middle" font-size="18" font-weight="bold">2. Slide 6 mm</text>
+      <text x="405" y="45" font-size="19">3. Lift out</text>
+    </g>
+    <g transform="translate(30 469)" font-size="17">
+      <rect x="0" y="-12" width="20" height="13" rx="2" fill="#90b8b4" stroke="#345e5e"/>
+      <text x="30" y="0">Lid shoe</text>
+      <rect x="141" y="-12" width="20" height="13" fill="url(#hatching)" stroke="#59736f"/>
+      <text x="172" y="0">Base wall</text>
+      <text x="588" y="0" text-anchor="end" fill="#435c59">One track, viewed from the side</text>
+    </g>
+  </g>
+</svg>

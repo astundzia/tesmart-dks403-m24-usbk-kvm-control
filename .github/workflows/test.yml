@@ -1,0 +1,73 @@
+name: KVM controller tests
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: ${{ matrix.os }} / Python ${{ matrix.python }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, ubuntu-24.04-arm, macos-latest, windows-latest]
+        python: ['3.14']
+        include:
+          # Also test our oldest supported Python on an image that provides it.
+          - os: ubuntu-24.04
+            python: '3.9'
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Ensure GNU Make is available on Windows
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          if (-not (Get-Command make -ErrorAction SilentlyContinue)) {
+            choco install make --yes --no-progress
+          }
+      - name: Test the controller and its installer without site packages
+        run: make test PYTHON=python
+      - name: Build and install from Python sdist
+        run: |
+          python -m pip install --upgrade build
+          python -m build --sdist
+          python -m pip install --no-deps dist/*.tar.gz
+      - name: Verify installed package, compatibility shims, and CLI output
+        shell: bash
+        run: |
+          python -I -m kvmcontrol ports
+          python -I -c "import kvm_protocol, kvm_serial, kvmcontrol; assert kvmcontrol.__version__"
+          out="$(kvmcontrol --dry-run route B 3)"
+          test "$out" = "TX AA BB 03 02 02 6C"
+      - name: Set up Node.js for the Companion module
+        if: matrix.python == '3.14' || matrix.python == '3.9'
+        uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: companion/package-lock.json
+      - name: Install Companion development dependencies
+        if: matrix.python == '3.14' || matrix.python == '3.9'
+        working-directory: companion
+        run: npm ci
+      - name: Test the Companion connection and its offline archives
+        if: matrix.python == '3.14' || matrix.python == '3.9'
+        working-directory: companion
+        run: npm test
+      - name: Check the downloadable bundles against their source
+        if: matrix.python == '3.14'
+        working-directory: companion
+        run: npm run build -- --check

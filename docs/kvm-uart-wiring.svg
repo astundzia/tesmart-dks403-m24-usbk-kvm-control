@@ -1,0 +1,124 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="470" height="792" viewBox="0 0 470 792" role="img" aria-labelledby="title desc">
+  <title id="title">USB to UART wiring for the TESmart DKS403-M24-USBK</title>
+  <desc id="desc">The USB-A male end of a separate data extension goes to the controlling computer. The female end accepts the SH-U09C5. The converter is chip-side up with USB to the right, and the jumper on the 3V3 pair of the right-hand 4x2 voltage selector (next to the unused 3x2 auxiliary header). Its six UART pins run from top to bottom: VCC, GND, TXD, RXD, RTS, CTS. Connect GND to the TRRS sleeve, TXD to ring 2 for commands, and RXD to ring 1 for replies. Leave VCC, RTS, CTS and the plug tip disconnected. Find each screw by continuity. Insert the plug in rear UART / IR receiver jack 9 on the KVM.</desc>
+  <rect x="1" y="1" width="468" height="790" rx="13" fill="#fff" stroke="#acbbc0" stroke-width="1.5"/>
+  <g font-family="Arial, Helvetica, sans-serif" fill="#152c37">
+    <text x="23" y="39" font-size="29" font-weight="700">USB to UART wiring</text>
+    <text x="24" y="64" font-size="18" fill="#3c515a">TESmart DKS403-M24-USBK · 3.3 V TTL</text>
+    <path d="M23 79H447" fill="none" stroke="#c5d0d3"/>
+
+    <!-- One continuous USB extension, with the two ends drawn separately from the devices. -->
+    <path d="M196 122H72Q47 122 47 147V159Q47 181 71 181H402Q428 181 428 207V220Q428 246 402 246H378"
+          fill="none" stroke="#344550" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M196 120H72Q45 120 45 147" fill="none" stroke="#64747c" stroke-width="1.5" stroke-linecap="round"/>
+    <g stroke="#273e48" stroke-width="1.7">
+      <rect x="242" y="91" width="205" height="56" rx="8" fill="#eaf0f2"/>
+      <rect x="239" y="113" width="9" height="19" rx="2" fill="#263941"/>
+      <rect x="214" y="115" width="26" height="14" rx="1" fill="#d7e1e5"/>
+      <rect x="225" y="117" width="4" height="3" fill="#73828a" stroke="none"/>
+      <rect x="225" y="124" width="4" height="3" fill="#73828a" stroke="none"/>
+      <rect x="185" y="111" width="31" height="22" rx="4" fill="#415662"/>
+    </g>
+    <text x="255" y="117" font-size="19" font-weight="700">Control computer</text>
+    <text x="255" y="139" font-size="16" fill="#3f555f">USB data port</text>
+    <text x="160" y="106" font-size="17" font-weight="700">Male plug</text>
+    <text x="86" y="171" font-size="20" font-weight="700">USB-A data extension cable</text>
+    <text x="288" y="214" font-size="17" font-weight="700">Female socket</text>
+
+    <!-- Chip-side view, USB to the right, six projecting UART pins on the left. -->
+    <g stroke="#4b626a" stroke-linejoin="round">
+      <g stroke="#887650" stroke-width="2.7">
+        <path d="M38 225H65 M38 233H65 M38 241H65 M38 249H65 M38 257H65 M38 265H65"/>
+      </g>
+      <rect x="58" y="212" width="196" height="67" rx="6" fill="#e9f3f2" stroke-width="2"/>
+      <rect x="66" y="219" width="179" height="53" rx="2" fill="#31595a" stroke="none"/>
+      <!-- Cutout holds two headers: a 3x2 auxiliary block on the left and the 4x2 voltage block (5V0 3V3 2V5 1V8) on the right. -->
+      <rect x="74" y="246" width="66" height="21" rx="2" fill="#d7e2dc"/>
+      <rect x="76" y="248" width="23" height="17" rx="1" fill="#c3d0cb" stroke="#8aa09d" stroke-width="0.8"/>
+      <rect x="102" y="248" width="36" height="17" rx="1" fill="#c3d0cb" stroke="#8aa09d" stroke-width="0.8"/>
+      <g fill="#89734b" stroke="none">
+        <circle cx="80.5" cy="253" r="1.6"/><circle cx="80.5" cy="260" r="1.6"/>
+        <circle cx="87.5" cy="253" r="1.6"/><circle cx="87.5" cy="260" r="1.6"/>
+        <circle cx="94.5" cy="253" r="1.6"/><circle cx="94.5" cy="260" r="1.6"/>
+        <circle cx="107" cy="253" r="1.6"/><circle cx="107" cy="260" r="1.6"/>
+        <circle cx="124" cy="253" r="1.6"/><circle cx="124" cy="260" r="1.6"/>
+        <circle cx="132.5" cy="253" r="1.6"/><circle cx="132.5" cy="260" r="1.6"/>
+      </g>
+      <rect x="112" y="249" width="7" height="15" rx="1" fill="#34434b"/>
+      <path d="M115.5 239v5" fill="none" stroke="#fff" stroke-width="1.4" stroke-linecap="round"/>
+      <rect x="253" y="231" width="59" height="29" rx="2" fill="#dbe4e7" stroke-width="2"/>
+      <path d="M279 236h7v5h-7z M279 250h7v5h-7z" fill="#87999f" stroke="none"/>
+      <rect x="314" y="229" width="67" height="34" rx="5" fill="#425663" stroke-width="2"/>
+      <path d="M317 232V260" fill="none" stroke="#a4c6cd" stroke-width="3"/>
+    </g>
+    <text x="115.5" y="235" text-anchor="middle" font-size="11.5" font-weight="700" fill="#fff">3V3</text>
+    <text x="148" y="240" font-size="17.5" font-weight="700" fill="#fff">SH-U09C5</text>
+    <text x="148" y="261" font-size="14.5" font-weight="700" fill="#d9ece8">3V3 selected</text>
+    <text x="25" y="307" font-size="17" fill="#3c515a">Chip facing up · UART pins left · USB plug right</text>
+
+    <rect x="12" y="325" width="446" height="350" rx="8" fill="#f3f6f5"/>
+    <text x="26" y="356" font-size="21" font-weight="700">UART header</text>
+    <text x="238" y="356" font-size="21" font-weight="700">TRRS breakout</text>
+    <g font-size="16" fill="#425761">
+      <text x="26" y="379">Pins, top to bottom</text>
+      <text x="238" y="379">Plug body up · tip down</text>
+    </g>
+    <path d="M25 391H446" stroke="#c4d0d1"/>
+    <g font-size="20" font-weight="700">
+      <text x="28" y="424">VCC</text>
+      <text x="28" y="462">GND</text>
+      <text x="28" y="508">TXD</text>
+      <text x="28" y="554">RXD</text>
+      <text x="28" y="598">RTS</text>
+      <text x="28" y="628">CTS</text>
+    </g>
+    <g fill="#72421c" font-size="16">
+      <text x="106" y="424">Leave open</text>
+      <text x="106" y="614">Unused</text>
+    </g>
+    <path d="M88 586h6v38h-6" fill="none" stroke="#9caab0" stroke-width="1.5"/>
+
+    <!-- The plug is rotated relative to the support photo; the three black bands are insulators. -->
+    <g stroke="#5e513b" stroke-width="1.7" stroke-linejoin="round">
+      <rect x="244" y="400" width="57" height="35" rx="5" fill="#344751" stroke="#243943"/>
+      <path d="M251 435H294V442H287V475H258V442H251Z" fill="#d6be86"/>
+      <path d="M258 475h29v7h-29z M258 525h29v7h-29z M258 571h29v7h-29z" fill="#263840" stroke="#263840"/>
+      <path d="M258 482h29v43h-29z M258 532h29v39h-29z" fill="#eed59b"/>
+      <path d="M258 578h29v7l-4 7 2 19-9 16h-7l-9-16 2-19-4-7z" fill="#eed59b"/>
+    </g>
+    <g fill="#334e58" font-size="16">
+      <text x="308" y="422">Plug body</text>
+      <text x="308" y="469">Common ground</text>
+      <text x="308" y="516">KVM_RX</text>
+      <text x="308" y="562">KVM_TX</text>
+    </g>
+    <g font-size="20" font-weight="700">
+      <text x="308" y="450">Sleeve</text>
+      <text x="308" y="497">Ring 2</text>
+      <text x="308" y="543">Ring 1</text>
+      <text x="308" y="597">Tip · 3.3 V</text>
+      <text x="308" y="619" fill="#72421c" font-size="16" font-weight="400">Leave open</text>
+    </g>
+    <!-- Lines terminate on the metal bands. Direction arrows supplement the written signal names. -->
+    <g fill="none" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M94 456H271" stroke="#42545e"/>
+      <path d="M94 502H271 M226 496l8 6-8 6" stroke="#146879"/>
+      <path d="M94 548H271 M118 542l-8 6 8 6" stroke="#664c78"/>
+    </g>
+    <g font-size="15.5" font-weight="700">
+      <text x="128" y="494" fill="#10596a">Commands</text>
+      <text x="140" y="540" fill="#59406a">Replies</text>
+    </g>
+    <g fill="#42545e"><circle cx="94" cy="456" r="4"/><circle cx="271" cy="456" r="4"/></g>
+    <g fill="#146879"><circle cx="94" cy="502" r="4"/><circle cx="271" cy="502" r="4"/></g>
+    <g fill="#664c78"><circle cx="94" cy="548" r="4"/><circle cx="271" cy="548" r="4"/></g>
+    <text x="25" y="656" font-size="16" fill="#425761">Identify each screw by continuity to its metal contact.</text>
+
+    <!-- Plug insertion is separate from the electrical signal direction arrows. -->
+    <path d="M273 677v12m-5-5 5 5 5-5" fill="none" stroke="#5c737d" stroke-width="2.2"/>
+    <rect x="23" y="701" width="424" height="73" rx="6" fill="#dfe8e9" stroke="#83999f" stroke-width="1.8"/>
+    <rect x="261" y="698" width="24" height="5" rx="2.5" fill="#2e4651"/>
+    <text x="39" y="729" font-size="21" font-weight="700">TESmart rear panel</text>
+    <text x="39" y="755" font-size="18" fill="#2c4750">UART / IR receiver · jack 9</text>
+  </g>
+</svg>

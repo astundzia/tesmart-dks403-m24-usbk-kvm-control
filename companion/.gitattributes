@@ -1,0 +1,9 @@
+# Use the same source bytes when building the offline releases on each OS.
+*.js text eol=lf
+*.cjs text eol=lf
+*.py text eol=lf
+*.json text eol=lf
+*.md text eol=lf
+*.txt text eol=lf
+*.tgz binary
+*.tar.gz binary

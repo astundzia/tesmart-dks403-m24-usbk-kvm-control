@@ -1,0 +1,11 @@
+{
+  "autodeskProduct": "Fusion360",
+  "type": "script",
+  "author": "KVM Control contributors",
+  "description": {
+    "": "Generate the TESmart USB UART adapter enclosure, short fit-test pair, connector fit gauge, and Fusion archive."
+  },
+  "version": "1.0.0",
+  "supportedOS": "windows|mac",
+  "editEnabled": true
+}

@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=77.0.3"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "tesmart-dks403-m24-usbk-kvm-control"
+version = "0.2.0"
+description = "Control the TESmart DKS403-M24-USBK triple-monitor KVM over a serial connection."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.9"
+dependencies = []
+
+[project.urls]
+Repository = "https://github.com/astundzia/tesmart-dks403-m24-usbk-kvm-control"
+Issues = "https://github.com/astundzia/tesmart-dks403-m24-usbk-kvm-control/issues"
+
+[project.scripts]
+kvmcontrol = "kvmcontrol:main"
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+py-modules = ["kvm_protocol", "kvm_serial"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["kvmcontrol", "kvmcontrol.*"]
+namespaces = false

@@ -1,0 +1,7 @@
+include command.py Makefile .gitattributes
+include tools/install.py
+recursive-include tests *.py
+# The project drawings are SVG. Keep vendor reference PNG local-only.
+recursive-include docs *.md *.svg *.jpg
+exclude docs/kvm-trrs-pinout.png
+global-exclude *.py[cod] __pycache__ .DS_Store *.bak

@@ -1,0 +1,4 @@
+# Unix reads the first line of each executable Python script to find Python.
+command.py text eol=lf
+src/kvmcontrol/standalone.py text eol=lf
+LICENSE text eol=lf

@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="510" height="208" viewBox="0 0 510 208" role="img" aria-labelledby="title desc">
+  <title id="title">TESmart rear UART plug contacts</title>
+  <desc id="desc">From the free tip at left toward the handle at right: tip, 3.3 volts, leave open; ring 1, KVM TX to converter RXD; ring 2, KVM RX to converter TXD; sleeve, ground to converter GND.</desc>
+  <rect width="510" height="208" rx="8" fill="#f8faf9"/>
+  <g font-family="Arial, Helvetica, sans-serif" fill="#18393d">
+    <text x="18" y="30" font-size="20" font-weight="bold">3.5 mm TRRS plug</text>
+    <text x="18" y="51" font-size="14">Read from the free tip toward the handle.</text>
+    <g stroke="#5b5443" stroke-width="1.6" stroke-linejoin="round">
+      <path d="M18 95 36 82H50L61 85H96V106H61L50 109H36Z" fill="#e8d69e"/>
+      <path d="M96 85h8v21h-8z M198 85h8v21h-8z M300 85h8v21h-8z" fill="#263b42"/>
+      <path d="M104 85h94v21h-94z M206 85h94v21h-94z M308 85h96v21h-96z" fill="#e8d69e"/>
+      <path d="M404 78h15l10-8h63v51h-63l-10-8h-15z" fill="#374b50" stroke="#24393e"/>
+    </g>
+    <g stroke="#547073" fill="none" stroke-width="1.5">
+      <path d="M55 108v27m96-29v29m102-29v29m103-29v29"/>
+    </g>
+    <g text-anchor="middle" font-weight="bold" font-size="16">
+      <text x="55" y="153">Tip</text><text x="151" y="153">Ring 1</text><text x="253" y="153">Ring 2</text><text x="356" y="153">Sleeve</text>
+    </g>
+    <g text-anchor="middle" font-size="15">
+      <text x="55" y="174">3.3 V</text><text x="55" y="192">Leave open</text>
+      <text x="151" y="174">KVM TX</text><text x="151" y="192">to RXD</text>
+      <text x="253" y="174">KVM RX</text><text x="253" y="192">from TXD</text>
+      <text x="356" y="174">Ground</text><text x="356" y="192">to GND</text>
+    </g>
+  </g>
+</svg>

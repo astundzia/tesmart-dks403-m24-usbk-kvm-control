@@ -1,0 +1,231 @@
+name: Release bundles
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Existing tag to build and attach release assets for (e.g. v0.2.0)'
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  build-cli:
+    name: Build CLI (${{ matrix.target }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            target: linux-x86_64
+            arch: x64
+            ext: tar.gz
+            bin: kvmcontrol
+          - os: ubuntu-24.04-arm
+            target: linux-arm64
+            arch: arm64
+            ext: tar.gz
+            bin: kvmcontrol
+          - os: macos-15-intel
+            target: macos-x86_64
+            arch: x64
+            ext: tar.gz
+            bin: kvmcontrol
+          - os: macos-latest
+            target: macos-arm64
+            arch: arm64
+            ext: tar.gz
+            bin: kvmcontrol
+          - os: windows-latest
+            target: windows-x86_64
+            arch: x64
+            ext: zip
+            bin: kvmcontrol.exe
+          - os: windows-11-arm
+            target: windows-arm64
+            arch: arm64
+            ext: zip
+            bin: kvmcontrol.exe
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.tag || github.ref }}
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+          architecture: ${{ matrix.arch }}
+      - name: Run Python regression tests
+        run: python -B -S -m unittest discover -s tests -t .
+      - name: Build standalone CLI executable with PyInstaller
+        run: |
+          python -m pip install --upgrade pip pyinstaller
+          python -m PyInstaller --onefile --clean --name kvmcontrol src/kvmcontrol/standalone.py
+      - name: Smoke test standalone binary
+        shell: bash
+        run: |
+          ./dist/${{ matrix.bin }} --version
+          out="$(./dist/${{ matrix.bin }} --dry-run route B 3)"
+          echo "Dry run output: $out"
+          test "$out" = "TX AA BB 03 02 02 6C"
+      - name: Package platform release bundle
+        shell: bash
+        run: |
+          TAG="${{ inputs.tag || github.ref_name }}"
+          VER="${TAG#v}"
+          BUNDLE="kvmcontrol-${VER}-${{ matrix.target }}"
+          mkdir -p "release-out/${BUNDLE}/docs"
+          cp "dist/${{ matrix.bin }}" "release-out/${BUNDLE}/"
+          cp README.md LICENSE "release-out/${BUNDLE}/"
+          cp docs/CLI.md docs/WIRING.md "release-out/${BUNDLE}/docs/"
+          if [ "${{ matrix.ext }}" = "zip" ]; then
+            python -c "
+          import shutil, pathlib
+          shutil.make_archive('release-out/${BUNDLE}', 'zip', 'release-out', '${BUNDLE}')
+          "
+          else
+            tar -C release-out -czf "release-out/${BUNDLE}.tar.gz" "${BUNDLE}"
+          fi
+          rm -rf "release-out/${BUNDLE}"
+          ls -lh release-out/
+      - uses: actions/upload-artifact@v7
+        with:
+          name: cli-${{ matrix.target }}
+          path: release-out/*
+
+  build-packages:
+    name: Build Python, Companion, and Enclosure bundles
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.tag || github.ref }}
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.14'
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: companion/package-lock.json
+      - name: Verify versions match tag
+        shell: bash
+        run: |
+          TAG="${{ inputs.tag || github.ref_name }}"
+          VER="${TAG#v}"
+          python - <<PY
+          import json, tomllib
+          from pathlib import Path
+          py_ver = tomllib.loads(Path("pyproject.toml").read_text())["project"]["version"]
+          pkg_ver = json.loads(Path("companion/package.json").read_text())["version"]
+          man_ver = json.loads(Path("companion/companion/manifest.json").read_text())["version"]
+          assert py_ver == pkg_ver == man_ver == "${VER}", (py_ver, pkg_ver, man_ver, "${VER}")
+          print("Version verified:", py_ver)
+          PY
+      - name: Build and verify Python wheel and sdist
+        run: |
+          python -m pip install --upgrade build
+          python -m build
+          python -m pip install --no-deps dist/*.tar.gz
+          out="$(kvmcontrol --dry-run route B 3)"
+          test "$out" = "TX AA BB 03 02 02 6C"
+      - name: Test and verify Companion module archives
+        working-directory: companion
+        run: |
+          npm ci
+          npm test
+          npm run build -- --check
+      - name: Stage cross-platform packages and enclosure bundle
+        shell: bash
+        run: |
+          TAG="${{ inputs.tag || github.ref_name }}"
+          VER="${TAG#v}"
+          mkdir -p release-out
+          cp dist/*.whl dist/*.tar.gz release-out/
+          cp companion/releases/tesmart-dks403-m24-usbk-${VER}.tgz release-out/
+          cp companion/releases/tesmart-dks403-m24-usbk-${VER}-offline-bundle.tar.gz release-out/
+          cp src/kvmcontrol/standalone.py "release-out/kvmcontrol-${VER}-standalone.py"
+          python - <<PY
+          import zipfile
+          from pathlib import Path
+          ver = "${VER}"
+          out = Path(f"release-out/tesmart-dks403-m24-usbk-{ver}-enclosure.zip")
+          prefix = Path(f"tesmart-dks403-m24-usbk-{ver}-enclosure")
+          with zipfile.ZipFile(out, "w", compression=zipfile.ZIP_DEFLATED) as zf:
+              zf.write("LICENSE", str(prefix / "LICENSE"))
+              for p in sorted(Path("enclosure").rglob("*")):
+                  if p.is_file() and not p.name.startswith("."):
+                      zf.write(p, str(prefix / p.relative_to("enclosure")))
+          print("Created", out)
+          PY
+          ls -lh release-out/
+      - uses: actions/upload-artifact@v7
+        with:
+          name: cross-platform-packages
+          path: release-out/*
+
+  publish-release:
+    name: Publish GitHub Release
+    needs: [build-cli, build-packages]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.tag || github.ref }}
+      - uses: actions/download-artifact@v8
+        with:
+          path: downloaded-artifacts
+      - name: Collect release assets and generate SHA256SUMS.txt
+        shell: bash
+        run: |
+          mkdir -p release-assets
+          find downloaded-artifacts -type f -exec mv {} release-assets/ \;
+          (cd release-assets && sha256sum * | sort -k2 > SHA256SUMS.txt)
+          ls -lh release-assets/
+          cat release-assets/SHA256SUMS.txt
+      - name: Create or update GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          TAG="${{ inputs.tag || github.ref_name }}"
+          VER="${TAG#v}"
+          cat > release-notes.md <<EOF
+          ## TESmart DKS403-M24-USBK KVM Control ${TAG}
+
+          Verified live on Linux against a physical **TESmart DKS403-M24-USBK** over 3.3 V TTL UART at **9600 baud, 8N1** with both the CLI and **Bitfocus Companion 5.1.3 + Elgato Stream Deck XL**.
+
+          ### What's included
+          - **Standalone CLI binaries (no Python required):**
+            - Linux: \`kvmcontrol-${VER}-linux-x86_64.tar.gz\`, \`kvmcontrol-${VER}-linux-arm64.tar.gz\`
+            - macOS: \`kvmcontrol-${VER}-macos-x86_64.tar.gz\`, \`kvmcontrol-${VER}-macos-arm64.tar.gz\`
+            - Windows: \`kvmcontrol-${VER}-windows-x86_64.zip\`, \`kvmcontrol-${VER}-windows-arm64.zip\`
+          - **Bitfocus Companion 5.1.3 module (noarch — x86_64 & arm64, Linux/macOS/Windows):**
+            - \`tesmart-dks403-m24-usbk-${VER}-offline-bundle.tar.gz\` (*Import offline module bundle*)
+            - \`tesmart-dks403-m24-usbk-${VER}.tgz\` (*Import module package*)
+          - **Python packages (universal, Python 3.9+, zero dependencies):**
+            - Wheel (\`.whl\`), source distribution (\`.tar.gz\`), and single-file script (\`kvmcontrol-${VER}-standalone.py\`)
+          - **3D-printable adapter enclosure:**
+            - \`tesmart-dks403-m24-usbk-${VER}-enclosure.zip\` (STL, Bambu Lab H2D \`.3mf\`, Fusion \`.f3d\`, and \`BuildCase.py\`)
+          - **Checksums:** \`SHA256SUMS.txt\`
+
+          ### Highlights
+          - Fixed serial baud rate to **9600 8N1** verified on physical DKS403-M24-USBK hardware.
+          - Hardened serial driver (POSIX & Windows), CLI option validation, Companion IPC/security, offline poll backoff, and live 3-byte \`query mixed\` handling.
+          - Updated SH-U09C5 wiring illustrations (\`docs/kvm-uart-wiring.svg\`, \`enclosure/assembled-wiring-top.png\`) to accurately show both the 3×2 auxiliary header and 4×2 voltage-selector header.
+          - Licensed under the **MIT License** with complete third-party attribution (\`THIRD-PARTY-NOTICES.txt\`).
+          EOF
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release edit "$TAG" --title "TESmart DKS403-M24-USBK KVM Control ${TAG}" --notes-file release-notes.md
+            gh release upload "$TAG" release-assets/* --clobber
+          else
+            gh release create "$TAG" release-assets/* --title "TESmart DKS403-M24-USBK KVM Control ${TAG}" --notes-file release-notes.md
+          fi
