@@ -1,28 +1,28 @@
 # Using the TESmart controller
 
-Run `./command.py` from the project directory on macOS or Linux. In Windows PowerShell, use `py -3 command.py` with the same arguments. Once installed, the command on all three platforms is `kvmcontrol`. [Switch all three displays to one PC](../README.md#usage-examples)
+Run `./tesmart-kvm.py` from the project directory on macOS or Linux. In Windows PowerShell, use `py -3 tesmart-kvm.py` with the same arguments. Once installed, the command on all three platforms is `tesmart-kvm`. [Switch all three displays to one PC](../README.md#usage-examples)
 
 ## Installation
 
-Python 3.9 or newer is the only runtime requirement. A checkout with `command.py` and `src/` is ready to run. To install the command for your account, run `make install` from the project root. If you are using Windows without GNU Make, run `py -3 tools/install.py install`. Replace `install` with `uninstall` to remove the installed copy.
+Python 3.9 or newer is the only runtime requirement. A checkout with `tesmart-kvm.py` and `src/` is ready to run. To install the command for your account, run `make install` from the project root. If you are using Windows without GNU Make, run `py -3 tools/install.py install`. Replace `install` with `uninstall` to remove the installed copy.
 
 If a different program already owns the command name, choose another `PREFIX`. When repairing an installation, the installer saves a changed regular file next to the command as a `.bak` copy and prints its path. Move a replacement symlink aside before reinstalling.
 
-On macOS and Linux, the default command is `~/.local/bin/kvmcontrol`. If your shell can’t find it, run the following in that shell.
+On macOS and Linux, the default command is `~/.local/bin/tesmart-kvm`. If your shell can’t find it, run the following in that shell.
 
 ```sh
 export PATH="$HOME/.local/bin:$PATH"
 ```
 
-On Windows, the installer writes `kvmcontrol.cmd` under `%LOCALAPPDATA%\kvmcontrol\bin`. To add that directory to the current PowerShell session, run the following.
+On Windows, the installer writes `tesmart-kvm.cmd` under `%LOCALAPPDATA%\tesmart-kvm\bin`. To add that directory to the current PowerShell session, run the following.
 
 ```powershell
-$env:Path = "$env:LOCALAPPDATA\kvmcontrol\bin;$env:Path"
+$env:Path = "$env:LOCALAPPDATA\tesmart-kvm\bin;$env:Path"
 ```
 
 To make the setting persistent, add the export to your shell profile or add the directory to your Windows user `Path`. For a custom destination, supply the same prefix to both commands, e.g. `make install PREFIX="$HOME/tools"` and `make uninstall PREFIX="$HOME/tools"`.
 
-For a Python package install, create a virtual environment in the project directory (`python3 -m venv .venv`, or `py -3 -m venv .venv` on Windows). Activate it and run `python -m pip install .`. Both `kvmcontrol status` and `python -m kvmcontrol status` use the installed package. For an editable checkout, use `python -m pip install -e .` with a current pip.
+For a Python package install, create a virtual environment in the project directory (`python3 -m venv .venv`, or `py -3 -m venv .venv` on Windows). Activate it and run `python -m pip install .`. Both `tesmart-kvm status` and `python -m kvmcontrol status` use the installed package. For an editable checkout, use `python -m pip install -e .` with a current pip.
 
 You can also copy [standalone.py](../src/kvmcontrol/standalone.py) to a computer with Python and run `python3 standalone.py status` or `py -3 standalone.py status`. The installed package can also build a frame from Python without opening a port.
 
@@ -40,11 +40,11 @@ print(frame.hex(" ").upper())  # AA BB 03 02 02 6C
 This layout uses PC 1’s A video cable, PC 2’s B cable and PC 3’s C cable. Start on PC 1, change just displays B and C, then give PC 2 the keyboard and mouse.
 
 ```sh
-./command.py switch 1
-./command.py route B 2
-./command.py route C 3
-./command.py focus 2
-./command.py status
+./tesmart-kvm.py switch 1
+./tesmart-kvm.py route B 2
+./tesmart-kvm.py route C 3
+./tesmart-kvm.py focus 2
+./tesmart-kvm.py status
 ```
 
 The final `status` reports the three video sources and the keyboard/mouse focus.
@@ -54,15 +54,15 @@ routing: A=PC1 B=PC2 C=PC3
 focus: PC2
 ```
 
-To keep the layout and control PC 3, run `./command.py focus 3`. To return all three displays and keyboard/mouse focus to PC 1, run `./command.py switch 1`.
+To keep the layout and control PC 3, run `./tesmart-kvm.py focus 3`. To return all three displays and keyboard/mouse focus to PC 1, run `./tesmart-kvm.py switch 1`.
 
 ### Listen to PC 4 while working on another PC
 
-Select a separate source for the KVM's L/R audio output and read back the selection (on firmware supporting independent audio follow, you can first run `./command.py audio-follow off` and later `./command.py audio-follow on`, though see the hardware note below regarding query `0x8C`).
+Select a separate source for the KVM's L/R audio output and read back the selection (on firmware supporting independent audio follow, you can first run `./tesmart-kvm.py audio-follow off` and later `./tesmart-kvm.py audio-follow on`, though see the hardware note below regarding query `0x8C`).
 
 ```sh
-./command.py audio 4
-./command.py query audio
+./tesmart-kvm.py audio 4
+./tesmart-kvm.py query audio
 ```
 
 ```text
@@ -71,7 +71,7 @@ audio: PC4
 
 ## Commands
 
-Append one of these examples to `./command.py`, `py -3 command.py` or the installed `kvmcontrol` command.
+Append one of these examples to `./tesmart-kvm.py`, `py -3 tesmart-kvm.py` or the installed `tesmart-kvm` command.
 
 | Example | Effect and other choices |
 | --- | --- |
@@ -90,18 +90,18 @@ Append one of these examples to `./command.py`, `py -3 command.py` or the instal
 | `scan off` | Turn automatic input scanning `on` or `off`. |
 | `fan auto` | Choose `off`, `auto`, `low` or `high` for the fan. *Note: query `0x8B` returned no reply on tested DKS403-M24-USBK firmware.* |
 | `network except-2` | Give PCs 1, 3 and 4 access to the built-in network switch. Accepts `all`, `off` or `except-1` through `except-4`. TESmart’s examples put USB focus on the PC being disabled. |
-| `query routing` | Read one setting, such as `routing`, `focus`, `audio`, or `topology`. Run `./command.py query --help` for all topics. |
+| `query routing` | Read one setting, such as `routing`, `focus`, `audio`, or `topology`. Run `./tesmart-kvm.py query --help` for all topics. |
 
 ## Port selection and retries
 
 By default, the controller looks for FTDI serial adapters and identifies the KVM by asking for its three display routes. If two KVMs answer, it lists their ports. Use `--port` before the command to select one. On Linux and macOS, recognizable USB serial names are also candidates when vendor data is unavailable.
 
 ```sh
-./command.py --port /dev/ttyUSB0 status
-./command.py --port /dev/cu.usbserial-FT123456 status
+./tesmart-kvm.py --port /dev/ttyUSB0 status
+./tesmart-kvm.py --port /dev/cu.usbserial-FT123456 status
 ```
 
-In PowerShell, use a COM name such as `py -3 command.py --port COM7 status`. These are sample names. Use the name reported by `ports` on your computer. The `KVM_PORT` environment variable sets the default port, and `--port auto` restores discovery for one invocation.
+In PowerShell, use a COM name such as `py -3 tesmart-kvm.py --port COM7 status`. These are sample names. Use the name reported by `ports` on your computer. The `KVM_PORT` environment variable sets the default port, and `--port auto` restores discovery for one invocation.
 
 | Global option | Default | Applies to |
 | --- | --- | --- |
@@ -110,9 +110,9 @@ In PowerShell, use a COM name such as `py -3 command.py --port COM7 status`. The
 | `--timeout` | 0.5 s | One reply. The read ends as soon as the complete frame arrives. |
 | `--retries` | 2 | Extra command attempts once connected. |
 | `--deadline` | 8 s | One operation, including discovery, reconnection, sending and checking the resulting state. Each watch poll gets its own deadline. |
-| `--version` | — | Print the `kvmcontrol` version and exit. |
+| `--version` | — | Print the `tesmart-kvm` version and exit. |
 
-For example, `./command.py --deadline 20 --timeout 1 --retries 3 status` allows up to 20 seconds total. An automatically selected adapter can follow a changed COM or device name after reconnection if its USB identity is available. A manually selected port stays pinned to its name.
+For example, `./tesmart-kvm.py --deadline 20 --timeout 1 --retries 3 status` allows up to 20 seconds total. An automatically selected adapter can follow a changed COM or device name after reconnection if its USB identity is available. A manually selected port stays pinned to its name.
 
 For a setting change, the controller verifies the result by reading it back. If communication fails after sending an absolute setting, it checks the state before repeating the write. Relative commands such as `switch next` can’t safely be repeated after uncertain delivery. In that case the controller retries the readback and reports an error if it cannot confirm the advance. Read `status` or `query audio` before issuing another `next`.
 

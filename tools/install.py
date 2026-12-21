@@ -1,4 +1,4 @@
-"""Install or remove the standalone kvmcontrol command. Called by the Makefile."""
+"""Install or remove the standalone tesmart-kvm command. Called by the Makefile."""
 
 import hashlib
 import json
@@ -17,7 +17,7 @@ def bin_directory():
         return Path(prefix).expanduser() / "bin"
     if os.name == "nt":
         local = os.environ.get("LOCALAPPDATA") or Path.home() / "AppData" / "Local"
-        return Path(local) / "kvmcontrol" / "bin"
+        return Path(local) / "tesmart-kvm" / "bin"
     return Path.home() / ".local" / "bin"
 
 
@@ -32,7 +32,7 @@ if not exist "%SystemRoot%\\py.exe" (
   "%SystemRoot%\\System32\\where.exe" py.exe >nul 2>&1
   if errorlevel 1 set "kvm_python=python"
 )
-%kvm_python% "%~dp0kvmcontrol.py" %*
+%kvm_python% "%~dp0tesmart-kvm.py" %*
 exit /b %errorlevel%
 """
 
@@ -117,9 +117,9 @@ def main(action):
     if directory.is_symlink() or directory.parent.is_symlink():
         raise OSError(f"Choose an installation prefix and bin directory that are not symbolic links: {directory}")
     windows = os.name == "nt"
-    script = directory / ("kvmcontrol.py" if windows else "kvmcontrol")
-    command = directory / "kvmcontrol.cmd" if windows else script
-    receipt = directory / ".tesmart-kvmcontrol-install"
+    script = directory / ("tesmart-kvm.py" if windows else "tesmart-kvm")
+    command = directory / "tesmart-kvm.cmd" if windows else script
+    receipt = directory / ".tesmart-kvm-install"
     targets = {script: None}
     if windows:
         targets[command] = None
@@ -156,7 +156,7 @@ def main(action):
         for path in targets:
             path.unlink(missing_ok=True)
         receipt.unlink(missing_ok=True)
-        print(f"Uninstalled kvmcontrol from {directory}")
+        print(f"Uninstalled tesmart-kvm from {directory}")
         return
 
     directory.mkdir(parents=True, exist_ok=True)
@@ -167,18 +167,18 @@ def main(action):
     hashes = {path.name: hashlib.sha256(data).hexdigest() for path, data in targets.items()}
     install_file(receipt, RECEIPT + json.dumps(hashes, sort_keys=True).encode("ascii") + b"\n", 0o644)
     print(f"Installed {command}")
-    on_path = shutil.which("kvmcontrol")
+    on_path = shutil.which("tesmart-kvm")
     if on_path is None or Path(on_path).resolve() != command.resolve():
         print(f"Add {directory} to the front of PATH to use this command by name.")
-    print("Try: kvmcontrol --dry-run switch 2")
+    print("Try: tesmart-kvm --dry-run switch 2")
 
 
 if __name__ == "__main__":
     if sys.version_info < (3, 9):
-        sys.exit("kvmcontrol requires Python 3.9 or newer.")
+        sys.exit("tesmart-kvm requires Python 3.9 or newer.")
     if sys.argv[1:] not in (["install"], ["uninstall"]):
         sys.exit("Use make install or make uninstall.")
     try:
         main(sys.argv[1])
     except OSError as error:
-        sys.exit(f"kvmcontrol installation failed: {error}")
+        sys.exit(f"tesmart-kvm installation failed: {error}")

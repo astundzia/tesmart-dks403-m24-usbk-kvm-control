@@ -40,7 +40,7 @@ class MakeInstallTests(unittest.TestCase):
                     (["--dry-run", "route", "B", "9"], 2),  # Forward the CLI error code.
                 ]
                 for arguments, expected_code in cases:
-                    command = ["kvmcontrol", *arguments]
+                    command = ["tesmart-kvm", *arguments]
                     if shell == "cmd":
                         command = [os.environ.get("COMSPEC", "cmd.exe"), "/d", "/c", *command]
                     elif shell == "PowerShell":
@@ -64,7 +64,7 @@ class MakeInstallTests(unittest.TestCase):
             directory = Path(temporary).resolve()
             prefix = directory / "prefix with spaces"
             bin_dir = prefix / "bin"
-            entry = bin_dir / ("kvmcontrol.cmd" if os.name == "nt" else "kvmcontrol")
+            entry = bin_dir / ("tesmart-kvm.cmd" if os.name == "nt" else "tesmart-kvm")
             # Only the make invocations run in the checkout. The installed CLI
             # must work with an unrelated working directory and a normal PATH.
             make = [self.make, f"PREFIX={prefix}"]
@@ -83,7 +83,7 @@ class MakeInstallTests(unittest.TestCase):
                 self.assertGreaterEqual(len(installed), 2, "Windows also needs the controller implementation")
             unrelated = bin_dir / "keep this file.txt"
             unrelated.write_bytes(b"another program owns this")
-            receipt = bin_dir / ".tesmart-kvmcontrol-install"
+            receipt = bin_dir / ".tesmart-kvm-install"
             self.assertIn(receipt, installed)
             commands = set(installed) - {receipt}
             for path in commands:
@@ -114,9 +114,9 @@ class InstallerOwnershipTests(unittest.TestCase):
         self.prefix = Path(temporary.name).resolve() / "prefix"
         self.bin_dir = self.prefix / "bin"
         self.bin_dir.mkdir(parents=True)
-        self.script = self.bin_dir / ("kvmcontrol.py" if os.name == "nt" else "kvmcontrol")
-        self.command = self.bin_dir / "kvmcontrol.cmd" if os.name == "nt" else self.script
-        self.receipt = self.bin_dir / ".tesmart-kvmcontrol-install"
+        self.script = self.bin_dir / ("tesmart-kvm.py" if os.name == "nt" else "tesmart-kvm")
+        self.command = self.bin_dir / "tesmart-kvm.cmd" if os.name == "nt" else self.script
+        self.receipt = self.bin_dir / ".tesmart-kvm-install"
 
     def helper(self, action, expected=0):
         result = subprocess.run([sys.executable, str(PROJECT_ROOT / "tools/install.py"), action],

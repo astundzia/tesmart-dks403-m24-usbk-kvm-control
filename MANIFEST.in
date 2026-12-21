@@ -1,4 +1,4 @@
-include command.py Makefile .gitattributes
+include tesmart-kvm.py Makefile .gitattributes
 include tools/install.py
 recursive-include tests *.py
 # The project drawings are SVG. Keep vendor reference PNG local-only.

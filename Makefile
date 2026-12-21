@@ -16,7 +16,7 @@ export PREFIX
 .PHONY: help install uninstall test
 
 help:
-	@echo "make install    - install kvmcontrol for your account"
+	@echo "make install    - install tesmart-kvm for your account"
 	@echo "make uninstall  - remove the installed command"
 	@echo "make test       - run the regression suite without hardware"
 

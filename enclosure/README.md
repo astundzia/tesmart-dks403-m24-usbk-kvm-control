@@ -43,7 +43,7 @@ The lid frames the **top and sides** of the USB plug. The entrance flares from *
 
 ![Empty USB end showing the lid bezel, its flared entrance and the base floor.](usb-bezel.png)
 
-With USB and KVM power disconnected, fully seat the TRRS plug in the **rear UART / IR receiver jack**. Support the extension cable so its weight stays off the jack. Reconnect KVM power and plug the extension into the controlling computer. From the project folder, read the KVM with `./command.py status` on macOS or Linux, or `py -3 command.py status` on Windows. Look for both `routing:` and `focus:`. [Controller guide](../README.md) · [Bitfocus Companion setup](../companion/README.md)
+With USB and KVM power disconnected, fully seat the TRRS plug in the **rear UART / IR receiver jack**. Support the extension cable so its weight stays off the jack. Reconnect KVM power and plug the extension into the controlling computer. From the project folder, read the KVM with `./tesmart-kvm.py status` on macOS or Linux, or `py -3 tesmart-kvm.py status` on Windows. Look for both `routing:` and `focus:`. [Controller guide](../README.md) · [Bitfocus Companion setup](../companion/README.md)
 
 ## Fit dimensions and Fusion source
 

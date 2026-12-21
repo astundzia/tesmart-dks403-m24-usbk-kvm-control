@@ -27,7 +27,7 @@ if os.name == "posix":
     import fcntl
     import termios
 
-__version__ = "0.2.0"
+__version__ = "0.3.0"
 
 
 def main(argv: Optional[Sequence[str]] = None) -> int:
@@ -58,7 +58,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         # This is also how the user ends a continuous 'watch' in the terminal.
         return 130
     except (OSError, ValueError) as exc:
-        print(f"kvmcontrol: {exc}", file=sys.stderr)
+        print(f"tesmart-kvm: {exc}", file=sys.stderr)
     return 1
 
 

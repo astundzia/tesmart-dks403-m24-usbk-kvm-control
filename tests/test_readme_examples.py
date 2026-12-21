@@ -57,8 +57,8 @@ class ExampleKVM:
 
 
 class CheckoutEntryTests(unittest.TestCase):
-    def test_command_py_help_dry_run_and_argument_errors(self):
-        launcher = [sys.executable, "command.py"] if os.name == "nt" else ["./command.py"]
+    def test_tesmart_kvm_py_help_dry_run_and_argument_errors(self):
+        launcher = [sys.executable, "tesmart-kvm.py"] if os.name == "nt" else ["./tesmart-kvm.py"]
         env = dict(os.environ, PYTHONDONTWRITEBYTECODE="1", KVM_PORT="unused-checkout-test-port")
 
         def run(*args):
@@ -88,7 +88,7 @@ class ReadmeExamplesTests(unittest.TestCase):
 
     def run_example(self, line, *, dry_run=False):
         words = shlex.split(line)
-        if words[0] in ("./command.py", "kvmcontrol"):
+        if words[0] in ("./tesmart-kvm.py", "tesmart-kvm"):
             args = words[1:]
         else:
             if words[:2] == ["py", "-3"]:
@@ -96,7 +96,7 @@ class ReadmeExamplesTests(unittest.TestCase):
             else:
                 self.assertIn(words[0], ("python", "python3"), line)
                 words = words[1:]
-            self.assertEqual(words[0], "command.py", line)
+            self.assertEqual(words[0], "tesmart-kvm.py", line)
             args = words[1:]
         if dry_run and "--dry-run" not in args:
             args.insert(0, "--dry-run")
@@ -107,7 +107,7 @@ class ReadmeExamplesTests(unittest.TestCase):
 
     def test_all_usage_commands_parse_without_opening_hardware(self):
         # A bare launcher mentioned in prose is not a complete command.
-        launcher = r"(?:\./command\.py|kvmcontrol|(?:python3?|py -3) command\.py)"
+        launcher = r"(?:\./tesmart-kvm\.py|tesmart-kvm|(?:python3?|py -3) tesmart-kvm\.py)"
         with patch.object(kvmcontrol, "list_ports", return_value=[]), \
              patch.object(kvmcontrol, "serial_session", side_effect=AssertionError("Dry run opened a port")):
             for filename, (section, recipes) in self.examples.items():

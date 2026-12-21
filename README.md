@@ -4,7 +4,7 @@ Control a four-PC, three-display **TESmart DKS403-M24-USBK** KVM switch over its
 
 This repository includes:
 
-- **Zero-dependency Python CLI** (`kvmcontrol` / `command.py` / standalone single file) for macOS, Linux, and Windows (Python 3.9+), plus standalone binaries on [GitHub Releases](https://github.com/astundzia/tesmart-dks403-m24-usbk-kvm-control/releases/latest)
+- **Zero-dependency Python CLI** (`tesmart-kvm` / `./tesmart-kvm.py` / standalone single file) for macOS, Linux, and Windows (Python 3.9+), plus standalone binaries on [GitHub Releases](https://github.com/astundzia/tesmart-dks403-m24-usbk-kvm-control/releases/latest)
 - **Bitfocus Companion / Stream Deck module** (tested live on Linux with Companion 5.1.3 and a Stream Deck XL)
 - **3.3 V USB-to-UART wiring guide** with multimeter checks ([docs/WIRING.md](docs/WIRING.md))
 - **3D-printable sliding-lock adapter enclosure** with STL, Bambu `.3mf`, and Fusion source ([enclosure/README.md](enclosure/README.md))
@@ -24,16 +24,16 @@ cd tesmart-dks403-m24-usbk-kvm-control
 **macOS or Linux**
 
 ```sh
-./command.py --dry-run switch 2
+./tesmart-kvm.py --dry-run switch 2
 ```
 
 **Windows PowerShell**
 
 ```powershell
-py -3 command.py --dry-run switch 2
+py -3 tesmart-kvm.py --dry-run switch 2
 ```
 
-This previews a switch to PC 2 (`TX AA BB 03 00 01 69`) without opening a serial port. Once the adapter is wired and connected, run `./command.py status` (Windows: `py -3 command.py status`) to verify two-way communication with the KVM.
+This previews a switch to PC 2 (`TX AA BB 03 00 01 69`) without opening a serial port. Once the adapter is wired and connected, run `./tesmart-kvm.py status` (Windows: `py -3 tesmart-kvm.py status`) to verify two-way communication with the KVM.
 
 ## What to buy
 
@@ -71,8 +71,8 @@ For assembly, gather a small screwdriver, wire cutters/strippers, insulating tap
 Use the PC number printed above the KVM inputs where you plugged in each computer. For example, if your work computer is on **PC 2**, these commands switch all displays and keyboard/mouse to it and confirm the selection:
 
 ```sh
-./command.py switch 2
-./command.py status
+./tesmart-kvm.py switch 2
+./tesmart-kvm.py status
 ```
 
 After the switch, `status` reports:
@@ -82,7 +82,7 @@ routing: A=PC2 B=PC2 C=PC2
 focus: PC2
 ```
 
-To return to **PC 1**, run `./command.py switch 1`. To follow live changes, run `./command.py watch --interval 5`. [Full CLI reference](docs/CLI.md)
+To return to **PC 1**, run `./tesmart-kvm.py switch 1`. To follow live changes, run `./tesmart-kvm.py watch --interval 5`. [Full CLI reference](docs/CLI.md)
 
 ### Verified hardware behavior (`9600 8N1`)
 
@@ -91,16 +91,16 @@ Tested live on Linux against a physical **TESmart DKS403-M24-USBK** over 3.3 V T
 - **Verified working**: `switch`, `route`, `focus`, `audio`, `buzzer`, `compatibility`, `network`, `mouse-switch`, `scan`, `status`, `watch`, and queries for `topology` (`0x43`), `routing`, `focus`, `audio`, `buzzer`, `compatibility`, `network`, `mouse-switch`, `scan`, and `mixed` (3-byte raw reply on this firmware).
 - **No firmware reply on tested hardware**: `lighting`, `fan`, and `audio-follow` queries do not answer on the DKS403-M24-USBK (those commands come from TESmart's shared command workbook for models with RGB lighting/fans). Because setters verify via readback, they time out on units whose firmware omits those queries.
 
-## Install the command
+## Install tesmart-kvm
 
 - **Standalone binary (no Python needed)**: Download the archive for your OS and architecture (`linux-x86_64`, `linux-arm64`, `macos-x86_64`, `macos-arm64`, `windows-x86_64`, `windows-arm64`) from [GitHub Releases](https://github.com/astundzia/tesmart-dks403-m24-usbk-kvm-control/releases/latest).
-- **From a checkout (Python 3.9+)**: Run `make install` (or `python3 tools/install.py install`; Windows: `py -3 tools/install.py install`) to install `kvmcontrol` into your account's bin directory (`~/.local/bin/kvmcontrol` on macOS/Linux, `%LOCALAPPDATA%\kvmcontrol\bin` on Windows). Use `make uninstall` (or `tools/install.py uninstall`) to remove it.
-- **Single-file Python script or wheel**: Copy [standalone.py](src/kvmcontrol/standalone.py) directly, or install the `.whl` from Releases via `pip install`. [Installation paths and Python package setup](docs/CLI.md#installation)
+- **From a checkout (Python 3.9+)**: Run `make install` (or `python3 tools/install.py install`; Windows: `py -3 tools/install.py install`) to install `tesmart-kvm` into your account's bin directory (`~/.local/bin/tesmart-kvm` on macOS/Linux, `%LOCALAPPDATA%\tesmart-kvm\bin` on Windows). Use `make uninstall` (or `tools/install.py uninstall`) to remove it.
+- **Single-file Python script or wheel**: Copy [src/kvmcontrol/standalone.py](src/kvmcontrol/standalone.py) directly (also published as `tesmart-kvm-…-standalone.py` on Releases), or install the `.whl` from Releases via `pip install`. [Installation paths and Python package setup](docs/CLI.md#installation)
 
 ## Install the Bitfocus Companion module
 
-1. Download **`tesmart-dks403-m24-usbk-0.2.0-offline-bundle.tar.gz`** (or the single-module **`.tgz`**) from [GitHub Releases](https://github.com/astundzia/tesmart-dks403-m24-usbk-kvm-control/releases/latest) (fallback in repo: [offline bundle](companion/releases/tesmart-dks403-m24-usbk-0.2.0-offline-bundle.tar.gz) · [single-module `.tgz`](companion/releases/tesmart-dks403-m24-usbk-0.2.0.tgz)). Keep the archive compressed (on macOS Safari, disable *Open "safe" files after downloading* or use another browser so `.tar.gz` isn't auto-extracted). The Companion host needs Python 3.9+ and the wired USB adapter.
-2. In Bitfocus Companion (tested on **5.1.3**), open the admin UI (`http://127.0.0.1:8000` locally, or `http://<companion-host>:8000` on a headless server). Choose **Modules → Import offline module bundle** for the `.tar.gz` (or **Import module package** for the `.tgz`), search for **DKS403-M24-USBK**, and confirm version **0.2.0**.
+1. Download **`tesmart-dks403-m24-usbk-0.3.0-offline-bundle.tar.gz`** (or the single-module **`.tgz`**) from [GitHub Releases](https://github.com/astundzia/tesmart-dks403-m24-usbk-kvm-control/releases/latest) (fallback in repo: [offline bundle](companion/releases/tesmart-dks403-m24-usbk-0.3.0-offline-bundle.tar.gz) · [single-module `.tgz`](companion/releases/tesmart-dks403-m24-usbk-0.3.0.tgz)). Keep the archive compressed (on macOS Safari, disable *Open "safe" files after downloading* or use another browser so `.tar.gz` isn't auto-extracted). The Companion host needs Python 3.9+ and the wired USB adapter.
+2. In Bitfocus Companion (tested on **5.1.3**), open the admin UI (`http://127.0.0.1:8000` locally, or `http://<companion-host>:8000` on a headless server). Choose **Modules → Import offline module bundle** for the `.tar.gz` (or **Import module package** for the `.tgz`), search for **DKS403-M24-USBK**, and confirm version **0.3.0**.
 3. Open **Connections**, add **TESmart DKS403-M24-USBK**, leave **USB serial port on the Companion computer** on **Automatically find the TESmart KVM** (or pick your port explicitly for non-FTDI adapters), and click **Save**. Once status shows **OK**, open **Buttons → Presets**, choose the TESmart connection, and drag **Switch all displays → Switch everything to PC 2** onto a button. [Companion setup, Linux udev/systemd permissions, and troubleshooting](companion/README.md)
 
 ## Enclosure and print files
@@ -119,7 +119,7 @@ Download the zipped enclosure bundle from [GitHub Releases](https://github.com/a
 
 | Symptom | First check |
 | --- | --- |
-| No adapter found or non-FTDI converter | Run `./command.py ports` (Windows: `py -3 command.py ports`). Automatic detection probes FTDI (`VID 0x0403`) adapters; for CP2102/CH340 or multiple KVMs, pass `--port` (e.g., `/dev/ttyUSB0`, `/dev/cu.usbserial-…`, `COM7`) or set `KVM_PORT`. |
+| No adapter found or non-FTDI converter | Run `./tesmart-kvm.py ports` (Windows: `py -3 tesmart-kvm.py ports`). Automatic detection probes FTDI (`VID 0x0403`) adapters; for CP2102/CH340 or multiple KVMs, pass `--port` (e.g., `/dev/ttyUSB0`, `/dev/cu.usbserial-…`, `COM7`) or set `KVM_PORT`. |
 | Port busy or `Permission denied` | Close other serial apps or `watch` sessions using the adapter. On Linux, check `ls -l /dev/ttyUSB0` and add your user (and the `companion` service user if headless) to `dialout` (Debian/Ubuntu/Fedora) or `uucp` (Arch), e.g., `sudo usermod -aG dialout "$USER"` (log out/in or restart Companion), or add an FTDI `0403:6001` udev rule. If `companion.service` uses `DevicePolicy=closed`, add `DeviceAllow=char-ttyUSB rw` in a systemd drop-in. |
 | Port opens, but `status` or `switch` times out | Both `status` and `switch` require two-way readback at **9600 8N1** before sending commands. Confirm the plug is fully seated in rear jack 9, the jumper is on **3V3** of the right-hand 4×2 header, the factory **TXD–RXD loopback jumper is removed**, and continuity matches RXD ↔ ring 1, TXD ↔ ring 2, GND ↔ sleeve. Note that `lighting`, `fan`, and `audio-follow` do not reply on tested DKS403-M24-USBK firmware. |
 | A monitor stays blank after switching | Check that monitor's DisplayPort/video cable on the selected computer. |

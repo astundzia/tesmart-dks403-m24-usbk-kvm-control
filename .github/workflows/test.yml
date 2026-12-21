@@ -51,7 +51,7 @@ jobs:
         run: |
           python -I -m kvmcontrol ports
           python -I -c "import kvm_protocol, kvm_serial, kvmcontrol; assert kvmcontrol.__version__"
-          out="$(kvmcontrol --dry-run route B 3)"
+          out="$(tesmart-kvm --dry-run route B 3)"
           test "$out" = "TX AA BB 03 02 02 6C"
       - name: Set up Node.js for the Companion module
         if: matrix.python == '3.14' || matrix.python == '3.9'

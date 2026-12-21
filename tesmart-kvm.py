@@ -11,5 +11,5 @@ from kvmcontrol import main
 
 
 if __name__ == "__main__":
-    # Return the same exit code as the installed kvmcontrol command.
+    # Return the same exit code as the installed tesmart-kvm command.
     raise SystemExit(main())

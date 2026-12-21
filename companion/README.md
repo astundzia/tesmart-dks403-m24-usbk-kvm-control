@@ -8,14 +8,14 @@ The computer running Companion needs **Python 3.9 or newer** and the wired 3.3 V
 
 1. Download one of the files below from [GitHub Releases](https://github.com/astundzia/tesmart-dks403-m24-usbk-kvm-control/releases/latest) (or from `companion/releases/` using **Download raw file** on GitHub) and leave it compressed. On macOS Safari, ensure *Open "safe" files after downloading* is disabled so `.tar.gz` isn't auto-extracted.
 2. Open the Companion admin UI (`http://127.0.0.1:8000/modules` locally, or `http://<companion-host>:8000/modules` on a headless server) and select the import button for your file.
-3. Search **Modules** for **DKS403-M24-USBK**. The installed version should read **0.2.0**. [Bitfocus module import guide](https://companion.free/user-guide/v5.1/config/modules/)
+3. Search **Modules** for **DKS403-M24-USBK**. The installed version should read **0.3.0**. [Bitfocus module import guide](https://companion.free/user-guide/v5.1/config/modules/)
 
 | Download | Button in Companion 5.1.3 |
 | --- | --- |
-| [Offline bundle (.tar.gz)](releases/tesmart-dks403-m24-usbk-0.2.0-offline-bundle.tar.gz) | **Import offline module bundle** |
-| [Single-module package (.tgz)](releases/tesmart-dks403-m24-usbk-0.2.0.tgz) | **Import module package** |
+| [Offline bundle (.tar.gz)](releases/tesmart-dks403-m24-usbk-0.3.0-offline-bundle.tar.gz) | **Import offline module bundle** |
+| [Single-module package (.tgz)](releases/tesmart-dks403-m24-usbk-0.3.0.tgz) | **Import module package** |
 
-If you already use an older release of this connection, open it under **Connections** after importing and change **Module Version** to **0.2.0**.
+If you already use an older release of this connection, open it under **Connections** after importing and change **Module Version** to **0.3.0**.
 
 ## Connect the KVM and add a button
 
@@ -34,7 +34,7 @@ Unplugging the adapter takes the connection offline, clears its feedback, and ba
 ## Troubleshooting
 
 - **Python cannot start.** Check `python3 --version` on Linux/macOS or `py -3 --version` on Windows on the Companion host. For a custom installation, enter its full executable path (`python`, `python3`, or `py`) under **Python executable**. Note that the module requires Companion's `child-process` permission to run its bundled Python serial helper.
-- **Linux permissions / headless `companion.service`.** First confirm `./command.py status` works from a shell. On headless Linux, Companion usually runs as a dedicated service account (check `systemctl show -p User companion`):
+- **Linux permissions / headless `companion.service`.** First confirm `./tesmart-kvm.py status` (or `tesmart-kvm status` if installed) works from a shell. On headless Linux, Companion usually runs as a dedicated service account (check `systemctl show -p User companion`):
   - Add the service user to the serial group (`sudo usermod -aG dialout companion` on Debian/Ubuntu/Fedora, or `uucp` on Arch), or install a udev rule granting `GROUP="companion", MODE="0660"` and `ENV{ID_MM_DEVICE_IGNORE}="1"` for `SUBSYSTEM=="tty", ATTRS{idVendor}=="0403", ATTRS{idProduct}=="6001"`.
   - If `companion.service` is hardened with `DevicePolicy=closed`, add a systemd drop-in with `DeviceAllow=char-ttyUSB rw`, reload systemd, and restart `companion.service`.
 - **Missing port or no reply.** Serial port discovery updates while offline (every ~10 s); reopen settings after waiting briefly or type the port path directly. Close other serial terminals or CLI watchers, and verify rear jack 9, the 3V3 jumper on the right-hand 4×2 header, removed TXD–RXD test cap, crossover, and common ground. In containers, expose the USB serial device and provide Python 3.9+ inside the container.

@@ -3,7 +3,7 @@
   "name": "TESmart DKS403-M24-USBK",
   "shortname": "TESmart KVM",
   "description": "Switch and monitor a four-PC, three-display DKS403-M24-USBK over a USB serial adapter.",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "license": "MIT",
   "repository": "https://github.com/astundzia/tesmart-dks403-m24-usbk-kvm-control",
   "bugs": "https://github.com/astundzia/tesmart-dks403-m24-usbk-kvm-control/issues",
